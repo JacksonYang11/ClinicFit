@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>诊所量尺 · 空间校准</title><link rel="icon" href="data:,"><link rel="stylesheet" href="measure.css">
+</head><body>
+<header>
+ <div class="brand"><a href="./" aria-label="返回三维诊所">‹</a><h1>诊所量尺</h1></div>
+ <div class="progress"><span id="total"></span><progress max="1" value="0"></progress></div>
+ <div class="tools"><button id="save">导出记录</button><button id="more" aria-haspopup="dialog">更多 <span>⌄</span></button></div>
+</header>
+<main>
+ <nav aria-label="测量分组"></nav>
+ <div class="work">
+  <section class="drawing">
+   <div class="caption"><span id="viewname">平面示意</span><button id="zoom">放大图纸 ↗</button></div>
+   <div id="plan"></div>
+   <div class="legend"><i></i>当前测量 <i></i>已填写 <i></i>待量</div>
+  </section>
+  <section class="data">
+   <div class="group"><h2></h2><button id="next">下一组 →</button></div>
+   <div class="guide" aria-live="polite"></div>
+   <div class="list"></div>
+   <div class="foot"><span>单位为厘米，灰色参考值可留空</span><button id="skip">下一个未填 ↓</button></div>
+  </section>
+ </div>
+ <div class="bottom">
+  <div><strong id="state" role="status"></strong><p id="detail"></p></div>
+  <button id="apply" class="primary">应用到 3D 模型 →</button>
+ </div>
+ <div class="notes">
+  <div><h3>现场怎么量</h3><p>站在门外朝里看，图下方为入口。外墙量内面，玻璃隔断和门框统一取中线。测量门洞时，量两侧框的中心距。小数可直接输入。</p>
+  <p>先量 A、B 组，分段与总长可互相推算。其余按需补充。H 组与备注用于人工复核，不自动改动模型。图纸编号位置固定，应用后在 3D 中查看实际比例。</p></div>
+  <label for="memo">现场备注<textarea id="memo" rows="4" placeholder="例如门框宽度、不同的床间距、局部吊顶、柱子或墙不方正的位置…"></textarea></label>
+ </div>
+</main>
+<dialog id="menu"><form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+ <h2>管理量尺记录</h2><p>记录仅存在当前浏览器。换设备前请导出 JSON 文件，换到另一台设备后导入即可继续。</p>
+ <button id="load">导入记录（JSON）</button><input id="file" type="file" accept=".json,application/json" hidden>
+ <button id="glb">按当前填写导出模型（GLB）</button>
+ <button id="print">打印全套量尺图 / 存为 PDF</button>
+ <button id="reset">恢复图纸模型，保留填写</button>
+ <button id="clear">清空表单与备注</button>
+</dialog>
+<dialog id="large"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><div></div></dialog>
+<div id="pages"></div>
+<script type="module" src="measure.js"></script></body></html>

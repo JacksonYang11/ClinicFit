@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>中医诊所 · 图纸尺寸</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#362d24;background:#f5f1e9;font:15px/1.75 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+header,main{max-width:1110px;margin:auto;padding:16px 4%}
+header{display:flex;justify-content:space-between;align-items:center}
+a{color:#8e3f21;text-decoration:none;font-weight:600}
+main{display:grid;grid-template-columns:1.15fr 1fr;gap:5%;padding-bottom:48px}
+figure{margin:0;background:#fffdf8;border:1px solid #ded6c8;border-radius:14px;align-self:start;padding:18px 12px 12px}
+img{display:block;width:100%;max-height:78vh}
+figcaption,small{font-size:13px;color:#796857}
+figcaption{text-align:center;margin-top:8px}
+h1,h2{font-family:"Songti SC",serif;margin:0;letter-spacing:.05em}
+h2{font-size:19px;margin-top:20px}
+p{margin:6px 0 15px}section{align-self:center}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+td,th{text-align:left;padding:7px 0;border-bottom:1px solid #dfd6c7}
+td:last-child,th:last-child{text-align:right}th{color:#7e4024}
+@media(max-width:740px){main{display:block}section{margin-top:18px}img{max-height:74svh}}
+@media print{header{display:none}body{background:white}main{padding:0}}
+</style></head>
+<body><header><a href="./">‹ 返回 3D 诊所</a><a href="./ClinicFit-plan.glb" download>下载图纸版 GLB ↓</a></header>
+<main>
+<figure><img src="drawing.svg" alt="图纸尺寸，进门左侧依次为问诊、储藏和双床区，右侧为候诊区和四床区。"><figcaption>入口在下方 · 尺寸单位为毫米 · 门洞位置示意</figcaption></figure>
+<section><small>中医诊所　/　平面尺寸核对</small><h1>图纸校准版</h1>
+<p>总宽 <b>7.33 米</b>，进深 <b id="depth"></b>，实测净高 <b id="height"></b>。</p>
+<table><thead><tr><th>区域</th><th>采用宽 × 深（米）</th></tr></thead><tbody>
+<tr><td>问诊区 · 一间</td><td>2.80 × 4.90</td></tr>
+<tr><td>储藏更衣室</td><td>2.80 × 2.18</td></tr>
+<tr><td>双床区</td><td>2.80 × 约 3.37</td></tr>
+<tr><td>针灸四床区</td><td>3.00 × 约 7.77</td></tr>
+<tr><td>卫生间</td><td>1.702 × 约 2.15</td></tr>
+<tr><td>洗手区（图中消毒室）</td><td>2.40 × 约 1.23</td></tr>
+<tr><td>医疗垃圾处理室</td><td>3.028 × 约 2.15</td></tr>
+</tbody></table>
+<h2>尺寸如何取舍</h2>
+<p>从临街面到后墙，图一侧边各段相加（毫米）<br><b id="chain"></b></p>
+<p>问诊区已确认没有中间隔墙，原图两段 2.40 米加中间 0.10 米，合为 4.90 米。走廊按 7.33 − 2.80 − 3.00 得 1.53 米，与手算一致。</p>
+<p>医废间按尺寸线算出的矩形面积约 6.52 平方米，与图上标注的 10 平方米不符。模型采用尺寸线。后场两道各 100 毫米的分隔已计入总宽。</p>
+<small>模型按隔断中线定位，门洞和家具位置仍含估值。仅供空间预览。</small>
+</section></main><script type="module">
+import {drawing,depth,depthSegments} from './drawing.js'
+document.querySelector('#depth').textContent=depth/1000+' 米'
+document.querySelector('#height').textContent=drawing.height/1000+' 米'
+document.querySelector('#chain').textContent=depthSegments.join(' + ')+' = '+depth
+</script></body></html>

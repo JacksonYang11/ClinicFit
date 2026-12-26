@@ -1,0 +1,48 @@
+# 本地原始照片与视频，独立备份，不纳入代码仓库
+/素材/
+/local/
+
+# 可通过 npm 安装的开发依赖
+node_modules/
+
+# 本机配置和凭据；示例配置应只含占位符
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# macOS 文件信息
+.DS_Store
+._*
+
+# Python 与 Blender 临时文件
+__pycache__/
+*.py[cod]
+*.blend
+*.blend[0-9]
+.venv/
+venv/
+.pytest_cache/
+
+# 本地工作目录、打包文件与现场填写记录
+/tmp/
+/backups/
+*.zip
+*.tar
+*.tar.gz
+/诊所量尺记录*.json
+/量尺资料/诊所量尺记录*.json
+
+# web/*.glb 是运行资产，继续跟踪；提交前检查体积。
+# 量尺资料中的空白离线表单和空白 PDF 继续跟踪。
+
+# 本地日志
+*.log
+
+# 浏览器检查的本地输出
+/.playwright-cli/
+/output/playwright/

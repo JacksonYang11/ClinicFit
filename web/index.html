@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>中医诊所 · 空间漫游</title>
+<link rel="stylesheet" href="style.css"><link rel="icon" href="data:,">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head><body>
+<main id="scene" aria-label="三维诊所"></main><div id="markers"></div>
+<header>
+<div class="brand"><svg width="40" height="44" viewBox="0 0 40 44" aria-hidden="true"><rect y="2" width="40" height="40" rx="7" fill="#923b22"/><g stroke="#fff1d5" fill="none" stroke-width="2" stroke-linejoin="round"><rect x="4" y="6" width="32" height="32" rx="4" stroke-width="1"/><path d="M20 11v22M20 27C11 27 10 20 10 17q10 0 10 10Zm0-5q0-10 10-10 0 10-10 10Zm0 9q0-7 10-7 0 7-10 7Z"/></g></svg>
+<div><h1>中医诊所</h1><small>装修方案 · 图纸校准</small></div></div>
+<nav class="panel"><button id="orbit" data-icon="cube" aria-pressed="true">俯瞰</button><button id="walk" data-icon="walk" aria-pressed="false">漫游</button></nav>
+<div class="actions"><a class="survey" href="drawing.html">图纸尺寸</a><button id="help" data-icon="help" title="操作说明"></button><button id="full" data-icon="full" title="切换全屏"></button></div>
+</header>
+<aside id="tools" class="panel">
+<button id="reset" data-icon="reset" title="重置视角"></button>
+<button id="tags" data-icon="tag" aria-pressed="true" title="显示或隐藏区域标记"></button>
+<hr><button id="plus" data-icon="plus" title="放大"></button><button id="minus" data-icon="minus" title="缩小"></button>
+</aside>
+<canvas id="map" width="244" height="336" aria-label="当前位置"></canvas>
+<button id="standUp" hidden>起身</button>
+<button id="screenToggle" hidden></button>
+<button id="swingToggle" hidden></button>
+<button id="wcToggle" hidden></button>
+<div id="stick"><i></i></div>
+<footer><div id="hint"></div><div id="views" aria-label="进入指定区域"></div></footer>
+<div id="status" role="status">正在载入诊所模型…</div>
+<dialog><button data-icon="close" title="关闭"></button><h2>浏览诊所</h2>
+<h3>俯瞰</h3><p>拖动旋转，滚轮缩放，右键拖动平移。触屏可用双指缩放和平移。点击区域标记或下方视图进入房间。</p>
+<h3>漫游</h3><p>拖动画面转头，用 W A S D 或方向键移动。触屏使用左侧摇杆。点击前厅座椅可试坐，移动或点击起身即可离座。靠近针灸室中门、储藏室更衣帘或卫生间移门时，按 E 或点击按钮开关。针灸室的磨砂玻璃门也可直接点击，从两侧均可推开。按 Esc 返回俯瞰，点击回转箭头重置视角。</p>
+<h3>模型说明</h3><p>默认以平面图的尺寸线为准，沿用实景问诊区、洗手区及门扇形式。门洞、层高及家具含估值。门诊准则与卫生公约为装饰示意文案。</p></dialog>
+<dialog id="artViewer" aria-labelledby="printTitle">
+<button id="closePrint" data-icon="close" title="关闭画框"></button>
+<canvas id="print" role="img"></canvas>
+<div><button id="prevPrint" aria-label="上一幅">←</button><span id="printTitle"></span><button id="nextPrint" aria-label="下一幅">→</button></div>
+</dialog>
+<script type="module" src="app.js"></script>
+</body></html>

@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="zh-CN" data-offline><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>诊所量尺 · 空间校准</title><link rel="icon" href="data:,"><style>:root{--paper:#fffdf8;--ink:#302c25;--muted:#706b61;--line:#e1dcd1;--red:#943e23;--sea:#22695d;--pale:#f9eee2;font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;color:var(--ink);background:#f3f0e9}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}h1,h2,h3{font-family:"Songti SC","STSong",serif;letter-spacing:.04em}
+h1{font-size:23px}h2{font-size:21px}h3{font-size:17px}
+button,a,input,textarea{font:inherit;color:inherit}
+button,a{border:0;background:transparent;cursor:pointer;padding:8px 11px;border-radius:8px;text-decoration:none;white-space:nowrap;font-weight:550;touch-action:manipulation}
+button:hover,a:hover{background:#f3e8da}button:disabled{opacity:.48;cursor:default}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+header,.brand,.progress,.tools,nav,.group,.foot,.caption,.legend,.bottom,.row,nav button,.guide{display:flex;align-items:center}
+header{background:var(--paper);padding:14px max(4%,(100% - 1260px)/2);border-bottom:1px solid var(--line);gap:32px}
+.brand{gap:12px}.brand a{font:28px/1 Georgia;color:white;background:var(--red);padding:2px 13px 7px}
+.progress{gap:12px;color:var(--sea);font-size:13px;font-variant-numeric:tabular-nums}
+progress{appearance:none;height:5px;width:125px;border-radius:8px;overflow:hidden;border:0}
+progress::-webkit-progress-bar{background:#e4e4da}progress::-webkit-progress-value{background:var(--sea)}
+.tools{margin-left:auto;gap:7px}.tools button{border:1px solid var(--line)}
+main{width:min(92%,1260px);margin:auto}
+nav{gap:4px;overflow:auto;padding:16px 0;scrollbar-width:thin}
+nav button{flex:1;gap:7px;justify-content:center;color:#62594e;padding:10px 9px}
+nav b,.code{font:600 13px ui-monospace,monospace}
+nav b{color:#877262}
+nav [aria-pressed=true]{background:#392f25;color:white}
+nav [aria-pressed=true] b{color:#f4c59d}
+nav .complete b{color:var(--sea)}nav .complete[aria-pressed=true] b{color:#a0e7ca}
+.work,.notes{display:grid;grid-template-columns:1.14fr 1fr;gap:18px}
+.work{height:clamp(548px,calc(100dvh - 243px),860px)}
+.drawing,.data,dialog{border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden}
+.drawing,.data{display:flex;flex-direction:column;min-width:0;min-height:0}
+.drawing{position:relative;background-color:#fcfaf4;background-image:linear-gradient(#b9ab8e1c 1px,transparent 1px),linear-gradient(90deg,#b9ab8e1c 1px,transparent 1px);background-size:22px 22px}
+.caption,.group,.foot,.bottom{justify-content:space-between}
+.caption{padding:8px 12px 0 18px;color:var(--muted);font-size:13px}
+.caption button,.group button,.foot button{color:var(--red)}
+#plan{flex:1;min-height:0}svg{width:100%;height:100%;display:block}svg text{user-select:none}
+svg [data-id]{cursor:pointer}svg [data-id]:hover rect{stroke-width:5}
+.legend{justify-content:center;padding:8px 0 14px;gap:6px;font-size:12px;color:var(--muted)}
+.legend i{height:8px;width:8px;border-radius:10px;background:var(--red);margin-left:14px}.legend i:nth-child(2){background:var(--sea)}.legend i:nth-child(3){background:#827766}
+.group{padding:14px 16px 10px 24px}
+.guide{margin:0 20px 10px;background:var(--pale);padding:10px 14px;color:#71351e;border-radius:9px;min-height:65px;gap:12px}
+.guide b{font:bold 16px monospace}
+.list{overflow:auto;flex:1;scroll-padding:4px 0;scrollbar-width:thin}
+.row{cursor:pointer;gap:12px;padding:10px 24px;border-top:1px solid #eee9df;min-height:61px}
+.row.current{background:#fcf6ee;box-shadow:inset 3px 0 var(--red)}
+.code{min-width:32px;color:var(--muted)}.current .code{color:var(--red)}
+.row>span:nth-child(2){flex:1;font-weight:550}
+.row small{color:var(--muted);font-size:12px;display:block;font-weight:400}
+input,textarea{border:1px solid #d8d1c6;border-radius:8px;background:white;padding:8px 11px}
+input{font:500 16px/1.3 ui-monospace,monospace;width:104px;text-align:right;height:40px;color:var(--sea)}
+input::placeholder{color:#87847c}input:not(:placeholder-shown){border-color:#8db5aa;background:#f5fbf9}
+.unit,.foot,.bottom p,.notes p,dialog p{color:var(--muted)}
+.foot{border-top:1px solid var(--line);padding:7px 14px 7px 24px;font-size:13px}
+.bottom{gap:12px;padding:16px 0}.bottom strong{color:var(--sea);font-weight:600}.bottom strong.error{color:#ac301d}.bottom p{font-size:13px}
+.primary{padding:13px 23px;background:var(--red);color:white;font-size:15px;border-radius:10px}
+.primary:hover{background:#77311b}
+.notes{border-top:1px solid #dad3c7;padding:22px 0 48px;gap:36px}.notes p{margin:7px 0}.notes label{font-weight:600}
+textarea{display:block;margin-top:8px;width:100%;resize:vertical;font-weight:400}
+dialog{width:min(92vw,420px);padding:25px;color:var(--ink);overflow:auto}
+dialog::backdrop{background:#20170c77}dialog p{margin:14px 0}
+dialog>button{display:block;text-align:left;width:100%;border-top:1px solid var(--line);border-radius:0;padding:13px 0}
+.close{position:absolute;right:10px;top:6px;font-size:20px;z-index:1}
+#large{width:min(96vw,1400px);height:96dvh;padding:24px 0 0}#large div{height:100%}
+#pages{display:none}
+@media(max-width:1050px){nav button{font-size:13px}main{width:96%}.work{grid-template-columns:1fr 1.12fr;gap:10px}.row{padding:8px 14px;gap:7px}.foot{padding-left:12px}.guide{margin:0 12px 8px}.group{padding:8px 12px}.progress progress{display:none}}
+@media(max-width:740px){
+ header{padding:9px 12px;gap:10px;flex-wrap:wrap}.brand{gap:7px}.brand a{font-size:22px;padding:3px 10px 6px}h1{font-size:18px}h2{font-size:17px}
+ .progress{font-size:12px}.tools{gap:4px}.tools button{font-size:12px;padding:8px}.tools span{display:none}
+ nav{padding:7px 0;scrollbar-width:none}nav button{padding:8px 10px;gap:4px}
+ .work,.notes{display:block;height:auto}
+ .drawing{height:clamp(225px,35dvh,370px);position:sticky;top:0;z-index:2;border-radius:12px;box-shadow:0 2px 7px #4124010a}
+ .caption{position:absolute;inset:0 0 auto;padding:4px 5px 0 10px;align-items:start;pointer-events:none;font-size:11px}.caption span{writing-mode:vertical-rl;letter-spacing:1px;margin-top:6px}.caption button{pointer-events:auto;font-size:12px;background:var(--paper);padding:5px}
+ .legend{display:none}.data{margin-top:7px;border-radius:12px;overflow:visible}.guide{min-height:0;padding:8px 10px;font-size:13px}
+ .list{overflow:visible}.group{padding:4px 12px}.foot{font-size:12px}.row{min-height:54px;padding:7px 12px;font-size:13px}
+ input{width:86px}.bottom{position:sticky;bottom:0;background:#f3f0e9;border-top:1px solid var(--line);z-index:3;padding:9px 3px calc(9px + env(safe-area-inset-bottom));font-size:12px}.bottom p{font-size:11px}
+ .primary{font-size:13px;padding:12px}.notes label{display:block;margin-top:18px}.row{scroll-margin:38dvh 0 100px}
+}
+@media(max-width:365px){.progress{display:none}.unit{display:none}.tools button{padding:7px 6px}}
+@media(max-height:550px) and (max-width:740px){.drawing{height:25dvh;position:relative}.row{scroll-margin:15px 0 80px}}
+@media print{
+ @page{size:A4;margin:12mm}
+ body{background:white}body>*:not(#pages){display:none!important}#pages{display:block}
+ article{break-after:page}article:last-child{break-after:auto}article svg{height:130mm}
+ article div{border-bottom:1px solid #aaa;display:grid;grid-template-columns:42mm 1fr 27mm;padding:2mm 0;font-size:12px}
+ article p{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+}
+[hidden]{display:none!important}
+@media(max-width:740px) and (min-height:600px){
+ .guide{position:sticky;top:clamp(225px,35dvh,370px);z-index:1;box-shadow:0 0 0 3px var(--paper)}
+ .row{scroll-margin-top:calc(35dvh + 76px)}
+}
+</style>
+</head><body>
+<header>
+ <div class="brand"><a href="./" aria-label="返回三维诊所">‹</a><h1>诊所量尺</h1></div>
+ <div class="progress"><span id="total"></span><progress max="1" value="0"></progress></div>
+ <div class="tools"><button id="save">导出记录</button><button id="more" aria-haspopup="dialog">更多 <span>⌄</span></button></div>
+</header>
+<main>
+ <nav aria-label="测量分组"></nav>
+ <div class="work">
+  <section class="drawing">
+   <div class="caption"><span id="viewname">平面示意</span><button id="zoom">放大图纸 ↗</button></div>
+   <div id="plan"></div>
+   <div class="legend"><i></i>当前测量 <i></i>已填写 <i></i>待量</div>
+  </section>
+  <section class="data">
+   <div class="group"><h2></h2><button id="next">下一组 →</button></div>
+   <div class="guide" aria-live="polite"></div>
+   <div class="list"></div>
+   <div class="foot"><span>单位为厘米，灰色参考值可留空</span><button id="skip">下一个未填 ↓</button></div>
+  </section>
+ </div>
+ <div class="bottom">
+  <div><strong id="state" role="status"></strong><p id="detail"></p></div>
+  <button id="apply" class="primary">应用到 3D 模型 →</button>
+ </div>
+ <div class="notes">
+  <div><h3>现场怎么量</h3><p>站在门外朝里看，图下方为入口。外墙量内面，玻璃隔断和门框统一取中线。测量门洞时，量两侧框的中心距。小数可直接输入。</p>
+  <p>先量 A、B 组，分段与总长可互相推算。其余按需补充。H 组与备注用于人工复核，不自动改动模型。图纸编号位置固定，应用后在 3D 中查看实际比例。</p></div>
+  <label for="memo">现场备注<textarea id="memo" rows="4" placeholder="例如门框宽度、不同的床间距、局部吊顶、柱子或墙不方正的位置…"></textarea></label>
+ </div>
+</main>
+<dialog id="menu"><form method="dialog"><button class="close" aria-label="关闭">×</button></form>
+ <h2>管理量尺记录</h2><p>记录仅存在当前浏览器。换设备前请导出 JSON 文件，换到另一台设备后导入即可继续。</p>
+ <button id="load">导入记录（JSON）</button><input id="file" type="file" accept=".json,application/json" hidden>
+ <button id="glb">按当前填写导出模型（GLB）</button>
+ <button id="print">打印全套量尺图 / 存为 PDF</button>
+ <button id="reset">恢复图纸模型，保留填写</button>
+ <button id="clear">清空表单与备注</button>
+</dialog>
+<dialog id="large"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><div></div></dialog>
+<div id="pages"></div>
+<script>
+(()=>{
+// All field values and plan endpoints are in centimetres. Depth increases from the storefront.
+const draftKey='clinicfit.survey.v1', appliedKey='clinicfit.model.v1'
+const groups=['整体与走廊','房间进深','后场与洗手区','入口与左侧门','针灸室与门高','治疗床','问诊与候诊','现场复核']
+const fields=[]
+function add(id,name,base,guide,line){
+ fields.push({id,name,base,guide,line,group:id.charCodeAt(0)-65})
+}
+add('A1','室内总宽',800,'左外墙内面到右外墙内面，可分段相加。',[0,0,800,0,-60])
+add('A2','室内总进深',1200,'沿侧墙，从临街玻璃内面量到最后方墙内面，可分段相加。',[0,0,0,1200,-65])
+add('A3','室内净高',285,'地面装修完成面到吊顶底面，避开灯具。','height')
+add('A4','左侧房间宽',323,'左墙内面到走廊左侧玻璃中线。',[0,440,323,440,383])
+add('A5','走廊宽',154,'两侧玻璃中线之间的垂直距离，避开把手。',[323,440,477,440,383])
+add('A6','右侧房间宽',323,'走廊右侧玻璃中线到右墙内面。',[477,440,800,440,383])
+add('B1','问诊区进深',440,'从临街玻璃内面到储藏室前隔墙。',[0,0,0,440,-55])
+add('B2','储藏更衣室进深',214,'从问诊区后隔墙到双床区前隔墙。',[0,440,0,654,-55])
+add('B3','双床区进深',316,'从储藏室后隔墙到卫生间前隔墙。',[0,654,0,970,-55])
+add('B4','后场总进深',230,'从双床区后隔墙到诊所最后方墙内面。',[0,970,0,1200,-55])
+add('B5','前厅进深',255,'从临街玻璃内面到四床区前隔墙。',[800,0,800,255,855])
+add('B6','四床区进深',715,'从前厅后隔墙到医废间前隔墙。',[800,255,800,970,855])
+add('C1','卫生间宽',265,'左墙内面到卫生间右侧移门轨道中线。',[0,1200,265,1200,1260])
+add('C2','洗手区宽',267,'洗手区两侧玻璃中线之间。',[265,1200,532,1200,1260])
+add('C3','医疗垃圾处理室宽',268,'洗手区右侧玻璃中线到右墙内面。',[532,1200,800,1200,1260])
+add('C4','后场横通道宽',108,'从双床区后隔墙延长线到洗手区正面玻璃。两侧入口沿用这个宽度。',[265,970,265,1078,-56])
+add('C5','洗手区进深',122,'从洗手区正面玻璃到后墙内面。',[265,1078,265,1200,-56])
+add('C6','洗手区门左留边',82,'洗手区左隔断到门洞左框中线。',[265,1078,347,1078,922])
+add('C7','洗手区门宽',90,'洗手区入口左右门框中线之间。',[347,1078,437,1078,922])
+add('D1','大门右留边',133,'大门右框中线到右墙内面。',[667,0,800,0,-55])
+add('D2','大门宽',164,'临街大门两边门框中线之间。',[503,0,667,0,-55])
+add('D3','问诊门前留边',118,'临街玻璃内面到问诊门靠前厅一侧门框。',[323,0,323,118,245])
+add('D4','问诊门宽',112,'沿走廊，从问诊门前框中线到后框中线。',[323,118,323,230,245])
+add('D5','更衣室门前留边',88,'从问诊区后隔墙量到更衣室门前框。',[323,440,323,528,245])
+add('D6','更衣室门宽',104,'更衣室门两框中线之间，拉开门帘量。',[323,528,323,632,245])
+add('D7','双床区门宽',118,'从储藏室后隔墙量到双床区门后框。',[323,654,323,772,245])
+add('E1','四床区前门宽',112,'从四床区前隔墙量到第一个入口的后框。',[477,255,477,367,553])
+add('E2','中门距前隔墙',308,'从四床区前隔墙沿走廊量到中门前框，包含前门宽。',[477,255,477,563,401])
+add('E3','四床区中门宽',102,'中间玻璃推门两框中线之间，包含转轴。',[477,563,477,665,553])
+add('E4','走廊门洞高',230,'地面到针灸室中门上框底边。走廊各门洞按相同高度处理。','door')
+for(const [n,room,x,y,w,d,start,wall,next] of [[0,'四床',576,303.5,204,79,255,800,455.5],[5,'双床',5.5,697,194,76,654,0,862]]){
+ const a=x+w,b=y+d,side=n?241:533
+ add('F'+(n+1),room+' · 床长',w,'同区取一张代表床，从床头到床尾量外沿。',[x,y,a,y,b+35])
+ add('F'+(n+2),room+' · 床宽',d,'床垫前沿到后沿，垂直于床长。',[x,y,x,b,side])
+ add('F'+(n+3),room+' · 床头离墙',Math.abs(wall-(n?x:a)),'从床头到外墙内面，紧贴可填 0。',[wall,y,n?x:a,y,y-30])
+ add('F'+(n+4),room+' · 首床留空',y-start,'前隔墙到第一张床近侧外沿。',[x,start,x,y,n?305:718])
+ add('F'+(n+5),room+' · 床间距',next-b,'第一、二床相邻外沿净距。同区按此间距排布。',[x,b,x,next,n?305:718])
+}
+add('G1','问诊桌长',168,'桌面平行于后墙的一边。',[62,239.5,230,239.5,178])
+add('G2','问诊桌深',77,'桌面朝向前厅一侧到医生一侧。',[62,239.5,62,316.5,5])
+add('G3','问诊桌左留空',62,'左墙内面到桌面左边。',[0,239.5,62,239.5,105])
+add('G4','问诊桌后留空',123.5,'桌面靠医生一侧到储藏室前隔墙，含柜子深度。',[230,316.5,230,440,274])
+add('G5','候诊座椅总长',154.7,'沿右墙量，两端扶手外沿之间。',[788,52.85,788,207.55,850])
+add('G6','候诊座椅总深',68.5,'靠背外沿到坐垫前沿，含框架。',[719.75,52.85,788.25,52.85,-43])
+add('H1','左前至右后对角线',null,'若视线畅通，量两角内侧。用于检查方正度，无法直量可跳过。',[0,0,800,1200])
+add('H2','右前至左后对角线',null,'与另一条对角线比较，明显不同时在备注写明。',[800,0,0,1200])
+add('H3','玻璃隔墙厚度',null,'量一处典型门框的总厚度，便于复核中线。',[320,474,326,474,390])
+add('H4','后场右侧柱宽',null,'医废间右前角柱沿后隔墙方向的宽度。',[762.6,970,800,970,883])
+add('H5','后场右侧柱深',null,'柱子从四床区后隔墙向后突出的长度。',[762.6,970,762.6,1031,686])
+const defaults=Object.fromEntries(fields.filter(f=>f.base!=null).map(f=>[f.id,f.base]))
+const ids=Object.keys(defaults)
+function validateInput(v){
+ if(!v||typeof v!=='object'||Array.isArray(v))throw Error('尺寸数据格式错误')
+ for(const [id,n] of Object.entries(v)){
+  if(!fields.some(f=>f.id===id)||!Number.isFinite(n)||n>5000||n<0||(!n&&!['F3','F8','F4','F9','F5','F10','G3','D5','D3','C6'].includes(id)))throw Error(id+' 请填写合理的厘米数')
+ }
+}
+function solve(values){
+ validateInput(values)
+ const v={...defaults,...values}, known=new Set(Object.keys(values)), warnings=[]
+ const has=k=>known.has(k), sum=ks=>ks.reduce((s,k)=>s+v[k],0)
+ function infer(k,n){if(!has(k)){v[k]=n;known.add(k)}}
+ function split(total,...ks){
+  const free=ks.filter(k=>!has(k)), left=total-sum(ks.filter(has))
+  if(!free.length){
+   if(Math.abs(left)>2.001)throw Error(ks.join(' + ')+' 与总长相差 '+Math.abs(left).toFixed(1)+' cm，请复量或留空其中一项')
+   v[ks.at(-1)]+=left
+   if(Math.abs(left)>.001)warnings.push(ks.at(-1)+' 已吸收 '+Math.abs(left).toFixed(1)+' cm 的合计误差')
+  }else{
+   const weight=sum(free)
+   for(const k of free)v[k]=left*v[k]/weight
+   if(free.length===1)known.add(free[0])
+  }
+ }
+ const across=['A4','A5','A6'],rear=['C1','C2','C3'],l=['B1','B2','B3'],r=['B5','B6']
+ for(const ks of [across,rear])if(ks.every(has))infer('A1',sum(ks))
+ if(has('C4')&&has('C5'))infer('B4',v.C4+v.C5)
+ for(const ks of [l,r])if(ks.every(has)){
+  if(has('A2'))infer('B4',v.A2-sum(ks))
+  else infer('A2',sum(ks)+v.B4)
+ }
+ split(v.A1,...across);split(v.A1,...rear)
+ split(v.A2-v.B4,...l);split(v.A2-v.B4,...r);split(v.B4,'C4','C5')
+ const check=(ok,msg)=>{if(!ok)throw Error(msg)}
+ check(v.A3>=205&&v.A3<700,'A3 净高请按厘米填写')
+ if(!has('E4'))v.E4=Math.min(v.E4,v.A3-15)
+ check(v.E4>175&&v.A3>v.E4+5,'E4 门高应低于 A3 净高，检查单位')
+ check(v.A4>150&&v.A5>60&&v.A6>150,'核对 A1、A4 至 A6，走廊或房间过窄')
+ check(v.B1>150&&v.B2>80&&v.B3>120&&v.B5>90&&v.B6>280,'核对 A2 与 B 组进深，分配后的房间过小')
+ check(v.C1>80&&v.C2>80&&v.C3>80&&v.C4>55&&v.C5>50,'核对后场宽度和进深，检查 A1、B4 和 C 组')
+ function fit(total,ks,space,label){
+  const free=ks.filter(k=>!has(k))
+  if(sum(ks)>total-space&&free.length){
+   const factor=1-(sum(ks)-total+space)/sum(free)
+   if(factor>0)for(const k of free)v[k]*=factor
+  }
+  check(sum(ks)<=total-space+.001,label+' 超出房间范围，请核对 '+ks.join('、'))
+ }
+ fit(v.C2,['C6','C7'],5,'洗手区门')
+ fit(v.A1/2,['D1','D2'],20,'入口大门')
+ fit(v.B1,['D3','D4'],5,'问诊门')
+ fit(v.B2,['D5','D6'],5,'更衣室门')
+ fit(v.B3,['D7'],5,'双床区门')
+ fit(v.B6,['E2','E3'],5,'四床区中门')
+ check(v.E2>=v.E1+8,'E2 从四床区前隔墙量起，应大于前门宽 E1')
+ for(const k of ['C7','D2','D4','D6','D7','E1','E3'])check(v[k]>=50,k+' 门宽不足 50 cm，请核对')
+ for(const [n,count,width,depth] of [[0,4,v.A6,v.B6],[5,2,v.A4,v.B3]]){
+  const [a,b,c,d,e]=[1,2,3,4,5].map(i=>'F'+(i+n))
+  fit(width,[a,c],5,n?'双床区床长':'四床区床长')
+  const span=()=>v[d]+count*v[b]+(count-1)*v[e]
+  if(span()>depth){
+   const slack=(!has(d)?v[d]:0)+(!has(e)?(count-1)*v[e]:0)
+   const factor=Math.max(0,1-(span()-depth)/slack)
+   if(!has(d))v[d]*=factor
+   if(!has(e))v[e]*=factor
+  }
+  check(span()<=depth+.01,(n?'双床区':'四床区')+' 排不下，请核对床宽、留空与间距')
+  if(width-v[a]-v[c]<55)warnings.push((n?'双床区':'四床区')+' 床尾通道较窄')
+ }
+ fit(v.A4,['G1','G3'],5,'问诊桌')
+ fit(v.B1,['G2','G4'],10,'问诊桌')
+ fit(v.B5,['G5'],8,'候诊座椅')
+ check(v.G6+15<v.A6,'G6 候诊座椅过深')
+ if(v.C4>v.C5)warnings.push('卫生间移门收纳长度不足，需复核轨道')
+ if(has('H1')&&has('H2')&&Math.abs(v.H1-v.H2)>3)warnings.push('对角线相差超过 3 cm，当前仍按矩形预览')
+ return {v,known,warnings}
+}
+
+
+const red='#993d20',green='#206959',ink='#564c40',paper='#fffcf4'
+const path=(points,color=ink,width=7,extra='')=>'<polyline points="'+points.map(([x,y])=>x+','+(-y)).join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+width+'" '+extra+'/>'
+const rect=(x,y,w,h,fill,stroke='none',radius=0)=>'<rect x="'+x+'" y="'+(-y-h)+'" width="'+w+'" height="'+h+'" fill="'+fill+'" stroke="'+stroke+'" rx="'+radius+'" stroke-width="2"/>'
+const label=(x,y,txt,size=29,color=ink)=>'<text x="'+x+'" y="'+(-y)+'" text-anchor="middle" dy=".35em" fill="'+color+'" font-size="'+size+'" font-weight="550">'+txt+'</text>'
+function floor(group){
+ let s=rect(0,0,800,1200,paper)
+ for(const [x,y,w,h] of [[0,0,323,440],[0,654,323,316],[477,255,323,715],[265,1078,267,122]])s+=rect(x,y,w,h,'#e5eee6')
+ for(const [x,y,w,h] of [[0,440,323,214],[0,970,265,230],[532,970,268,230]])s+=rect(x,y,w,h,'#eee6d7')
+ for(const [x,y,w,h] of [[62,239.5,168,77],[719.75,52.85,68.5,154.7],[167,394,90,42],[762.6,970,37.4,61],[333,1136,79,62],[23,1102,49,72]])s+=rect(x,y,w,h,'#d6cab4','#b9a687',7)
+ for(const y of [303.5,455.5,607.5,759.5,697,862]){
+  const left=y===697||y===862,x=left?5.5:576
+  s+=rect(x,y,left?194:204,left?76:79,'#f8f7eb','#98ac9e',10)+rect(x+(left?9:161),y+11,33,55,'#dce6db','#a5b6aa',7)
+ }
+ for(const seg of [[[503,0],[0,0],[0,1200],[800,1200],[800,0],[667,0]],[[0,440],[323,440]],[[0,654],[323,654]],[[323,0],[323,118]],[[323,230],[323,528]],[[323,632],[323,654]],[[323,772],[323,970],[0,970]],[[477,255],[800,255]],[[477,367],[477,563]],[[477,665],[477,970],[800,970]],[[265,1200],[265,1078],[347,1078]],[[437,1078],[532,1078],[532,1200]]])s+=path(seg,ink,seg.length>3?12:6)
+ for(const [x,a,b] of [[323,118,230],[323,528,632],[323,654,772],[477,255,367],[477,563,665],[265,970,1078],[532,970,1078]])s+=path([[x,a],[x,b]],'#b68b5c',4,'stroke-dasharray="10 8"')
+ s+=path([[477,563],[566,563]],'#9f805c',4)+'<path d="M477 -652 A89 89 0 0 1 566 -563" stroke="#a69279" stroke-dasharray="6 5" stroke-width="2" fill="none"/>'
+ for(const [x,y,n] of [[135,110,'问诊区'],[150,550,'储藏更衣'],[158,811,'双床区'],[633,157,'候诊区'],[638,910,'针灸四床区'],[143,1052,'卫生间'],[399,1110,'洗手区'],[658,1113,'医废间'],[399,750,'长廊']]){
+  if(group===6&&y<250||group===5&&y===811||group===4&&y===750||group===7&&y===910)continue
+  s+=label(x,y,n,group===2?24:28,'#625d4d')
+ }
+ if(group!==3)s+=label(585,group===0?-101:-43,'↑  入口',30,green)
+ return s
+}
+function badge(f,x,y,color,filled,size){
+ const w=size*(f.id.length===3?2.55:2.05)
+ return '<g data-id="'+f.id+'"><title>'+f.name+'</title>'+rect(x-w/2-10,y-size,w+20,size*2,'transparent')+rect(x-w/2,y-size*.72,w,size*1.44,filled?color:paper,color,size*.35)+label(x,y,f.id,size,filled?'white':color)+'</g>'
+}
+function dimension(f,selected,done,size,coords=f.line){
+ const color=selected?red:done?green:'#776954'
+ let [x,y,a,b,offset]=coords
+ const start=[x,y],end=[a,b]
+ let s=''
+ if(offset!=null){
+  if(a===x)x=a=offset
+  else y=b=offset
+  s+=path([start,[x,y]],color,2,'stroke-dasharray="7 5"')+path([end,[a,b]],color,2,'stroke-dasharray="7 5"')
+ }
+ s+=path([[x,y],[a,b]],color,selected?6:3)
+ for(const [u,v] of [[x,y],[a,b]]){
+  s+=path([[u-10,v-10],[u+10,v+10]],color,4)
+ }
+ if(selected)for(const [u,v] of [start,end])s+='<circle cx="'+u+'" cy="'+(-v)+'" r="10" stroke="white" stroke-width="3" fill="'+red+'"/>'
+ let tx=(x+a)/2,ty=(y+b)/2
+ if(f.id==='F1')tx-=42
+ if(f.id==='F6')tx-=10
+ if(f.id==='C6')tx-=8
+ if(f.id==='C7')tx+=8
+ if(f.id==='H1'){tx=200;ty=300}
+ if(f.id==='H2'){tx=600;ty=300}
+ if(Math.hypot(x-a,y-b)<size*2){
+  const dx=x===a?(x>800?48:-50):0,dy=x===a?0:-48
+  s+=path([[tx,ty],[tx+dx,ty+dy]],color,2)
+  tx+=dx;ty+=dy
+ }
+ return s+badge(f,tx,ty,color,selected||done,size)
+}
+function plan(group,active,values,print=false){
+ const list=fields.filter(f=>f.group===group)
+ const elevation=list.find(f=>typeof f.line==='string')
+ let box=['-131 -1276 1062 1406','-131 -1276 1062 1406','-135 -1340 1030 530','-75 -845 970 960','-62 -1040 924 1070','-95 -1016 1015 846','-105 -513 1060 651','-131 -1276 1062 1406'][group]
+ const small=!print&&matchMedia('(max-width:740px)').matches
+ const font=small&&[0,1,7].includes(group)?49:34
+ let s=floor(group)
+ if(elevation&&elevation.id===active&&!print){
+  box='-90 -490 990 621'
+  s=rect(0,0,800,285,'#eee8da',ink)+rect(330,0,140,230,'#fffcf4',ink)+rect(8,5,304,272,'#dee8df')+rect(488,5,304,272,'#dee8df')
+  for(const x of [0,158,318,482,642,800])s+=path([[x,0],[x,285]])
+  s+=path([[-20,0],[820,0]])+path([[-20,285],[820,285]])+label(400,345,'吊顶底面')+label(400,-50,'完成地面')
+  s+=dimension(elevation,true,false,32,active==='A3'?[0,0,0,285,95]:[330,0,330,230,400])
+ }else{
+  for(const f of [...list.filter(f=>f.id!==active),...list.filter(f=>f.id===active)]){
+   if(typeof f.line==='string'){
+    s+=badge(f,675,group===0?525:740,values[f.id]!=null?green:ink,values[f.id]!=null,font)+label(682,group===0?467:680,group===0?'地面至吊顶':'地面至门楣',25)
+   }else s+=dimension(f,active===f.id,values[f.id]!=null,group===2||group===5||group===6?28:font)
+  }
+ }
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+box+'" role="img" aria-label="量尺示意，临街入口在下方">'+s+'</svg>'
+}
+
+// Piecewise maps pin walls and jambs to the surveyed grid. Furniture uses its own local axes.
+// Blender plan (x, depth, height) is stored as (x, height, -depth) in the GLB.
+function axis(from,to){
+ return x=>{
+  let i=1
+  while(i<from.length-1&&x>from[i])i++
+  return to[i-1]+(x-from[i-1])*(to[i]-to[i-1])/(from[i]-from[i-1])
+ }
+}
+function calibration(v){
+ const m=Object.fromEntries(Object.entries(v).map(([k,n])=>[k,n/100]))
+ const w=m.A1/2,d=m.A2,h=m.A3,l=m.A4-w,r=l+m.A5,t=m.B1+m.B2,b=d-m.B4,s=m.B5
+ const wc=m.C1-w,waste=w-m.C3,wash=b+m.C4
+ const X=axis([-4,-.77,.77,4],[-w,l,r,w])
+ const rear=axis([-4,-1.35,1.32,4],[-w,wc,waste,w])
+ const glass=axis([-4,-1.35,-.53,.37,1.32,4],[-w,wc,wc+m.C6,wc+m.C6+m.C7,waste,w])
+ const shop=axis([-4,0,1.03,2.67,4],[-w,0,w-m.D1-m.D2,w-m.D1,w])
+ const left=axis([0,4.4,6.54,9.7,10.78,12],[0,m.B1,t,b,wash,d])
+ const right=axis([0,2.55,9.7,10.78,12],[0,s,b,wash,d])
+ const L=axis([0,1.18,2.3,4.4,5.28,6.32,6.54,7.72,9.7,10.78,12],
+  [0,m.D3,m.D3+m.D4,m.B1,m.B1+m.D5,m.B1+m.D5+m.D6,t,t+m.D7,b,wash,d])
+ const R=axis([0,2.55,3.67,5.63,6.65,9.7,10.78,12],[0,s,s+m.E1,s+m.E2,s+m.E2+m.E3,b,wash,d])
+ const high=axis([0,1.5,2.30,2.85],[0,1.5,m.E4,h])
+ // Ceiling trim and pendant lights keep their drop. Extend the fabric down to its original hem.
+ const lift=h-2.85
+ const drapeHeight=axis([0,.14,2.72],[0,.14,2.72+lift])
+ const door=m.E3/1.02
+ const seatX=x=>w-.1175+(x-3.8825)*m.G6/.685
+ const seatY=y=>right(1.302)+(y-1.302)*m.G5/1.547
+ const deskX=x=>-w+m.G3+(x+3.38)*m.G1/1.68
+ const deskY=y=>m.B1-m.G4+(y-3.165)*m.G2/.77
+ const beds=Array.from({length:6},(_,i)=>{
+  const twin=i>=4,k=twin?i-4:i
+  const [length,width,offset,first,gap]=[1,2,3,4,5].map(j=>m['F'+(j+(twin?5:0))])
+  const cx=(twin?-1:1)*(w-offset-length/2),cy=(twin?t:s)+first+width/2+k*(width+gap)
+  return [x=>cx+(x-(twin?-2.975:2.78))*length/(twin?1.94:2.04),
+   y=>cy+(y-(twin?7.35+1.65*k:3.43+1.52*k))*width/(twin?.76:.79)]
+ })
+ // Keep tracks between the beds as their spacing changes. Retain the original end margins.
+ const fourRails=axis([2.55,2.77,4.19,5.71,7.23,8.67,9.7],
+  [s,s+m.F4*.22/.485,...[1,2,3].map(i=>s+m.F4+i*(m.F2+m.F5)-m.F5/2),
+   b-(m.B6-m.F4-4*m.F2-3*m.F5)*1.03/1.315,b])
+ const twinRails=axis([6.54,7.995,9.605,9.7],
+  [t,t+m.F9+m.F7+m.F10*.265/.89,b-(m.B3-m.F9-2*m.F7-m.F10)*.095/.32,b])
+ // Centre each heater between adjacent curtain tracks. Only its support
+ // spans the calibrated frame. The appliance keeps its physical dimensions.
+ const heaters=[
+  [r,(fourRails(4.19)+fourRails(5.71))/2,4.95],
+  [r,(fourRails(7.23)+fourRails(8.67))/2,7.95],
+  [l,(twinRails(7.995)+twinRails(9.605))/2,8.8]
+ ]
+ // Stand in the first inter-bed gap, facing the mounting rail.
+ const heaterViews=[
+  [beds[0][0](2.78)+.26,(beds[0][1](3.43)+beds[1][1](4.95))/2],
+  [beds[4][0](-2.975)-.26,(beds[4][1](7.35)+beds[5][1](9))/2]
+ ]
+ function point(x,y){
+  if(y<0)return [x,y]
+  if(y>=9.7)return [y>10.55?glass(x):rear(x),left(y)]
+  return [X(x),(Math.abs(x)<1.59?(x<0?L:R):x<0?left:right)(y)]
+ }
+ const furniture=new Set(['Consultation','Entry','Equipment','TwinCabinet','Wash','Restroom','Waste','Cabinet','Waiting','Changing'])
+ function vertex(name,x,y,z){
+  if(name.startsWith('Heater')){
+   const [wall,center,base]=heaters[Number(name.at(-1))-1]
+   const depth=name.startsWith('HeaterRail')?(x<0?L:R)(y):center+y-base
+   return [wall+x-Math.sign(x)*.77,depth,z]
+  }
+  const bed=name.startsWith('Bed')&&beds[Number(name.slice(3))-1]
+  if(bed)return [bed[0](x),bed[1](y),z]
+  if(name==='TherapyDoor')return [x,y*door,high(z)]
+  if(name==='Cabinet')return [l+(x+.77),m.B1+y-4.4,z]
+  if(name==='Waiting')return [seatX(x),seatY(y),z]
+  if(name==='Consultation'&&((x> -3.30&&y>1.6)||y>2.3))return [deskX(x),deskY(y),z]
+  let fx=X,fy=x<0?left:right
+  if(name==='Drapes'||name==='Rails'&&(x>0||y>6.53))fy=x<0?twinRails:fourRails
+  else if(name==='TwinCabinet')fy=twinRails
+  else if(name==='Shop'){fx=shop;fy=n=>n}
+  else if(name==='Front'){fx=n=>n*w/4;fy=n=>n}
+  else if(name==='Ceiling'||name==='Floor'||name==='Shell'){
+   fx=n=>n*w/4;fy=n=>n*d/12
+  }else if(['RearGlass','Door','Wash','Restroom','Waste','RearPier'].includes(name)||y>=9.69&&['Gallery','Upper'].includes(name)){
+   fx=name==='RearGlass'||name==='Gallery'&&y<11?glass:rear
+  }else if(['Partition','Gallery','Upper','ChangingCurtain'].includes(name)||name==='Rails'&&Math.abs(x+.894)<.1&&y<6.53||name==='Changing'&&x>-.95&&y>5.1){
+   fy=x<0?L:R
+  }
+  let height=high(z)
+  if(name==='Ceiling'||(name==='Rails'&&z>2.7)||z>2.85)height=z+lift
+  else if(name==='Drapes')height=drapeHeight(z)
+  else if(furniture.has(name)&&z<2.2)height=z
+  return [fx(x),fy(y),height]
+ }
+ function block([x,y,width,depth,type]){
+  let name='Equipment'
+  if(type==='wall')name=y===0?'Shop':y>9.71?'RearGlass':'Partition'
+  else if(y>=9.7)name='Wash'
+  else if(x===-1.88)name='Cabinet'
+  else if(x===3.54)name='Waiting'
+  else if(x===2.78)name='Bed'+(1+Math.round((y-3.43)/1.52))
+  else if(x===-2.975||x===-3.325||x===-3.741)name=y<8?'Bed5':'Bed6'
+  else if(x===-3.648)name='TwinCabinet'
+  else if(x<0&&y<4.4)name='Consultation'
+  const [x0,y0]=vertex(name,x-width/2,y-depth/2,0),[x1,y1]=vertex(name,x+width/2,y+depth/2,0)
+  return [(x0+x1)/2,(y0+y1)/2,x1-x0,y1-y0,type]
+ }
+ return {vertex,block,point,w,d,h,l,r,t,b,s,wc,waste,wash,L,R,door,seatX,seatY,heaters,heaterViews,
+  slide:m.C4*1.09/1.08,pivot:[r,0,-R(5.696)],curtainX:X(-.894)}
+}
+
+// Modify the original position buffers once, before Three.js builds bounds or collision geometry.
+// The same calibrated binary can be downloaded without loading a WebGL context.
+function fitGLB(buffer,fit){
+ const view=new DataView(buffer),n=view.getUint32(12,true)
+ const json=JSON.parse(new TextDecoder().decode(new Uint8Array(buffer,20,n)))
+ const bin=new Uint8Array(buffer,28+n),seen=new Set()
+ for(const node of json.nodes){
+  const name=node.name.split('_')[0]
+  if(name==='TherapyDoor')node.translation=fit.pivot
+  for(const p of json.meshes[node.mesh].primitives){
+   const id=p.attributes.POSITION
+   if(seen.has(id))continue
+   seen.add(id)
+   const a=json.accessors[id],bv=json.bufferViews[a.bufferView]
+   if(a.componentType!==5126||a.type!=='VEC3'||bv.byteStride&&bv.byteStride!==12)throw Error('模型顶点格式不匹配')
+   const xyz=new Float32Array(buffer,bin.byteOffset+(bv.byteOffset||0)+(a.byteOffset||0),a.count*3)
+   a.min=[Infinity,Infinity,Infinity];a.max=[-Infinity,-Infinity,-Infinity]
+   for(let i=0;i<xyz.length;i+=3){
+    const [x,y,z]=fit.vertex(name,xyz[i],-xyz[i+2],xyz[i+1])
+    xyz[i]=x;xyz[i+1]=z;xyz[i+2]=-y
+    for(let k=0;k<3;k++){
+     a.min[k]=Math.min(a.min[k],xyz[i+k]);a.max[k]=Math.max(a.max[k],xyz[i+k])
+    }
+   }
+  }
+ }
+ const bytes=new TextEncoder().encode(JSON.stringify(json)),len=(bytes.length+3)&~3
+ const out=new Uint8Array(28+len+bin.length),header=new DataView(out.buffer)
+ out.set(new Uint8Array(buffer,0,20));header.setUint32(8,out.length,true);header.setUint32(12,len,true)
+ out.fill(32,20,20+len);out.set(bytes,20);out.set(new Uint8Array(buffer,20+n,8),20+len);out.set(bin,28+len)
+ return out.buffer
+}
+
+
+
+
+const offline=document.documentElement.hasAttribute('data-offline')
+const $=s=>document.querySelector(s)
+let group=0,active='A1',values={},saved=true,solution=null,applied={}
+const mobile=()=>matchMedia('(max-width:740px)').matches
+const item=id=>fields.find(f=>f.id===id)
+const count=()=>ids.filter(k=>values[k]!=null).length
+const data=()=>({format:'ClinicFit/1',unit:'cm',values,notes:$('#memo').value})
+function restore(record){
+ if(record?.format!=='ClinicFit/1'||record.unit!=='cm'||typeof record.notes!=='string')throw Error('请选择本页导出的厘米制 JSON 记录')
+ validateInput(record.values)
+ values=record.values;$('#memo').value=record.notes
+}
+try{
+ const record=localStorage.getItem(draftKey)
+ if(record)restore(JSON.parse(record))
+ applied=JSON.parse(localStorage.getItem(appliedKey)||'{}')
+}catch{saved=false}
+function save(){
+ try{localStorage.setItem(draftKey,JSON.stringify(data()));saved=true}catch{saved=false}
+}
+groups.forEach((name,i)=>{
+ const btn=document.createElement('button')
+ btn.innerHTML='<b>'+String.fromCharCode(65+i)+'</b>'+name
+ btn.onclick=()=>show(i)
+ $('nav').append(btn)
+})
+function show(i,id){
+ group=i
+ const list=fields.filter(f=>f.group===group)
+ active=id||list.find(f=>values[f.id]==null)?.id||list[0].id
+ $('h2').textContent=groups[i]
+ $('#next').textContent=i===groups.length-1?'返回首组 ↑':'下一组 →'
+ $('.list').replaceChildren()
+ for(const f of list){
+  const row=document.createElement('label')
+  row.className='row';row.htmlFor=f.id
+  row.innerHTML='<span class="code">'+f.id+'</span><span>'+f.name+'<small></small></span><input type="text" inputmode="decimal" autocomplete="off" enterkeyhint="next" id="'+f.id+'" aria-label="'+f.id+' '+f.name+'"><span class="unit">cm</span>'
+  const input=row.querySelector('input')
+  input.value=values[f.id]??''
+  input.onfocus=()=>select(f.id)
+  input.oninput=()=>{
+   const raw=input.value.trim().replace(/[，,。]/g,'.')
+   if(!raw)delete values[f.id]
+   else if(/^\d+(\.\d*)?$/.test(raw)){
+    try{validateInput({[f.id]:Number(raw)})}
+    catch(e){input.setCustomValidity(e.message);update();return}
+    values[f.id]=Number(raw)
+   }
+   else{input.setCustomValidity('请输入厘米数');update();return}
+   input.setCustomValidity('')
+   save()
+   update()
+  }
+  input.onkeydown=e=>{
+   if(e.key==='Enter'){
+    e.preventDefault()
+    const next=fields[fields.indexOf(f)+1]
+    if(next)focusField(next.id)
+    else input.blur()
+   }
+  }
+  $('.list').append(row)
+ }
+ $('.list').scrollTop=0
+ Array.from($('nav').children).forEach((btn,j)=>btn.setAttribute('aria-pressed',String(i===j)))
+ const nav=$('nav'),btn=nav.children[i]
+ nav.scrollLeft=btn.offsetLeft-nav.offsetLeft-(nav.clientWidth-btn.clientWidth)/2
+ select(active);update()
+ if(!mobile())reveal($('#'+active))
+ else window.scrollTo(0,0)
+}
+function reveal(input){
+ const row=input.closest('.row'),box=$('.list')
+ if(mobile()){row.scrollIntoView({block:'nearest'});return}
+ const dy=row.getBoundingClientRect().top-box.getBoundingClientRect().top
+ if(dy<0||dy+row.offsetHeight>box.clientHeight)box.scrollTop+=dy-box.clientHeight/2+row.offsetHeight/2
+}
+function focusField(id){
+ if(group!==item(id).group)show(item(id).group,id)
+ const input=$('#'+id)
+ input.focus({preventScroll:true});input.select();reveal(input)
+}
+function draw(){
+ $('#plan').innerHTML=plan(group,active,values)
+ $('#viewname').textContent=(typeof item(active).line==='string'?'立面':'平面')+'示意 · 点编号定位'
+}
+function select(id){
+ active=id
+ document.querySelectorAll('.row').forEach(row=>row.classList.toggle('current',row.htmlFor===id))
+ $('.guide').innerHTML='<b>'+id+'</b><span>'+item(id).guide+'</span>'
+ draw()
+}
+function update(){
+ const invalid=$('.row input:invalid')
+ let problem=''
+ solution=null
+ try{
+  if(invalid)throw Error(invalid.id+' 请填写有效的厘米数')
+  solution=solve(values)
+ }catch(e){problem=e.message}
+ const n=Object.keys(values).length
+ $('#total').textContent=n+' / '+fields.length+' 项'
+ $('progress').value=n/fields.length
+ Array.from($('nav').children).forEach((btn,i)=>btn.classList.toggle('complete',fields.filter(f=>f.group===i).every(f=>values[f.id]!=null)))
+ for(const f of fields.filter(f=>f.group===group)){
+  const input=$('#'+f.id),tag=input.closest('label').querySelector('small')
+  const value=solution?.v[f.id]??f.base
+  input.placeholder=value==null?'—':String(Math.round(value*10)/10)
+  tag.textContent=f.base==null?'仅复核':values[f.id]!=null?'实测':solution?.known.has(f.id)?'推算':'参考'
+ }
+ const pending=ids.some(k=>applied[k]!==values[k])
+ $('#apply').disabled=offline?!!invalid:!solution||!count()
+ $('#glb').disabled=$('#apply').disabled
+ $('#state').className=problem||!saved?'error':''
+ $('#state').textContent=problem||(!saved?'本机保存失败，请导出记录':n?'已保存到本机 · '+(pending?'尚未应用':'与模型一致'):'先量 A、B 组，再逐间补充')
+ $('#detail').textContent=problem?'可先继续填写，解决冲突后再应用。':solution.warnings.join(' · ')||
+  (count()?count()+' 项实测将用于建模，其余按推算或参考值补齐。':'本机自动保存，换设备请导出记录。')
+ if(offline&&!problem){
+  $('#state').textContent=saved?'离线量尺 · 请导出备份':'请立即导出，本机保存不可用'
+  $('#detail').textContent='在电脑量尺页导入记录即可校准模型。'
+ }
+ draw()
+}
+$('#next').onclick=()=>show((group+1)%groups.length)
+$('#skip').onclick=()=>{
+ const start=fields.indexOf(item(active))+1
+ const f=[...fields.slice(start),...fields.slice(0,start)].find(f=>values[f.id]==null)
+ if(f)focusField(f.id)
+ else alert('所有项目都已填写')
+}
+$('#plan').onclick=e=>{
+ const id=e.target.closest('[data-id]')?.dataset.id
+ if(id)focusField(id)
+}
+$('#zoom').onclick=()=>{$('#large div').innerHTML=$('#plan').innerHTML;$('#large').showModal()}
+$('#large div').onclick=e=>{
+ const id=e.target.closest('[data-id]')?.dataset.id
+ $('#large').close()
+ if(id)focusField(id)
+}
+$('#memo').oninput=()=>{save();update()}
+$('#more').onclick=()=>$('#menu').showModal()
+function download(content,type,file){
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([content],{type}))
+ a.href=url;a.download=file;a.click()
+ setTimeout(()=>URL.revokeObjectURL(url),60000)
+}
+$('#save').onclick=()=>{
+ try{validateInput(values);if($('.row input:invalid'))throw Error('请修正当前输入')
+ download(JSON.stringify(data(),null,2),'application/json','诊所量尺记录.json')}catch(e){alert(e.message)}
+}
+$('#load').onclick=()=>$('#file').click()
+$('#file').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return
+ e.target.value=''
+ try{
+  const incoming=JSON.parse(await file.text())
+  if((Object.keys(values).length||$('#memo').value)&&!confirm('将替换当前填写和备注，是否继续？'))return
+  restore(incoming);save();$('#menu').close();show(0)
+ }catch(e){alert('导入失败。'+e.message)}
+}
+$('#glb').onclick=async()=>{
+ const btn=$('#glb'),label=btn.textContent
+ btn.disabled=true;btn.textContent='正在生成模型…'
+ try{
+  const response=await fetch('./ClinicFit.glb')
+  if(!response.ok)throw Error('请检查原始模型文件')
+  download(fitGLB(await response.arrayBuffer(),calibration(solution.v)),'model/gltf-binary','诊所校准模型.glb')
+  $('#menu').close()
+ }catch(e){alert('生成失败。'+e.message)}
+ finally{btn.disabled=false;btn.textContent=label}
+}
+$('#apply').onclick=()=>{
+ if(!solution||!count())return
+ if(!confirm('应用 '+count()+' 项实测并查看 3D？其余尺寸按推算或参考值补齐。可随时恢复估算模型。'))return
+ try{
+  localStorage.setItem(appliedKey,JSON.stringify(Object.fromEntries(ids.filter(k=>values[k]!=null).map(k=>[k,values[k]]))))
+  location.href='./?survey'
+ }catch{alert('无法写入当前浏览器，请允许本地存储或导出 GLB。')}
+}
+$('#reset').onclick=()=>{
+ if(!confirm('恢复图纸模型？表单和备注会保留。'))return
+ localStorage.removeItem(appliedKey);location.href='./'
+}
+$('#clear').onclick=()=>{
+ if(!confirm('清空全部量尺记录和备注？已应用的模型不变。'))return
+ values={};$('#memo').value='';save();$('#menu').close();show(0)
+}
+function pages(){
+ $('#pages').replaceChildren()
+ groups.forEach((g,i)=>{
+  const page=document.createElement('article')
+  page.innerHTML='<h2>诊所量尺　'+String.fromCharCode(65+i)+' · '+g+'</h2><p>入口在下，面朝室内。外墙量内面，隔断与门框取中线。单位为厘米。</p>'+plan(i,'',values,true)
+  for(const f of fields.filter(f=>f.group===i)){
+   page.insertAdjacentHTML('beforeend','<div><b>'+f.id+' '+f.name+'</b><span>'+f.guide+'</span><span>'+(values[f.id]??'________')+' cm</span></div>')
+  }
+  if(i===groups.length-1){
+   const note=document.createElement('p');note.textContent='复核项只供人工校对。现场备注　'+$('#memo').value;page.append(note)
+  }
+  $('#pages').append(page)
+ })
+}
+window.onbeforeprint=pages
+$('#print').onclick=()=>{$('#menu').close();pages();window.print()}
+if(offline){
+ $('.brand a').hidden=$('#glb').hidden=$('#reset').hidden=true
+ $('#apply').textContent='导出量尺记录 ↓'
+ $('#apply').onclick=()=>$('#save').click()
+}
+window.onpageshow=e=>{if(e.persisted)location.reload()}
+show(0)
+
+})()
+</script></body></html>
