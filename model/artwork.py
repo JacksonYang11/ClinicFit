@@ -1,14 +1,19 @@
 """Original printed finishes for ClinicFit. Rebuild with a Ma Shan Zheng TTF path.
 The model builder consumes the finished artwork, so no custom font is needed there.
 """
-import sys, math, random
+import argparse, json, math, random
 from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from math import sin,cos,pi
 rng=random.Random(57)
 noise=np.random.default_rng(7)
-out=Path(__file__).resolve().parent/'art'
+root=Path(__file__).resolve().parents[1]
+parser=argparse.ArgumentParser(description='Generate anonymous publication artwork or ignored local preview artwork.')
+parser.add_argument('font',nargs='?',help='Optional calligraphy TTF; local preview can use the system font.')
+parser.add_argument('--local',action='store_true',help='Read local identity and write only into ignored local/preview-art/.')
+options=parser.parse_args()
+out=root/'local'/'preview-art' if options.local else root/'model'/'art'
 out.mkdir(exist_ok=True)
 ink='#3c3023'
 gold='#dbb476'
@@ -16,9 +21,17 @@ red='#a44630'
 # Publication artwork uses aliases only. Real identity is kept in ignored local/.
 region='地区A'
 practitioner='医师A'
+if options.local:
+    identity=json.loads((root/'local'/'clinic-identity.json').read_text())
+    region=identity['region']
+    practitioner=identity['practitioner']
+    if not all(isinstance(s,str) and 0<len(s.strip())<=20 for s in (region,practitioner)):
+        raise ValueError('本地身份的 region 和 practitioner 应为 1 至 20 个字符')
+local_font=root/'local'/'preview-font.ttf'
+brush_path=options.font or (str(local_font) if options.local and local_font.is_file() else '/System/Library/Fonts/Supplemental/Songti.ttc')
 def font(size,b=0):
     return ImageFont.truetype('/System/Library/Fonts/Supplemental/Songti.ttc',size,index=b)
-def brush(size):return ImageFont.truetype(sys.argv[1],size)
+def brush(size):return ImageFont.truetype(brush_path,size)
 required='中医诊所杏林春暖望闻问切本草拾遗大医精诚四时养生'
 missing=[c for c in required if not brush(64).getmask(c).getbbox()]
 if missing:raise ValueError('书法字体缺少中文字形：'+''.join(missing))
@@ -150,4 +163,11 @@ for i,c in enumerate('中医诊所'):
 stamp(d,3504,326,65)
 save(im,'fascia')
 # Keep the legacy storefront texture anonymized as well.
-im.save(out.parent/'Storefront.png')
+if not options.local:
+    im.save(out.parent/'Storefront.png')
+else:
+    names=['fascia','care','code','apricot','senses','herbs','virtue','seasons']
+    (out/'identity.json').write_text(json.dumps({
+        'region':region,'practitioner':practitioner,
+        'textures':{name:'./__local__/'+name+'.jpg' for name in names}
+    },ensure_ascii=False))

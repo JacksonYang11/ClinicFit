@@ -4,15 +4,21 @@
 
 ## 本地预览
 
-需要 Python 3。在 macOS 上可双击 `打开诊所.command`，自动启动本地服务并打开浏览器；关闭终端窗口可停止服务。
+需要 Python 3。在 macOS 上可双击 `打开诊所.command`，自动启动本地服务并打开浏览器；关闭终端窗口可停止服务。有 `local/clinic-identity.json` 时，启动器会使用 Pillow、NumPy 生成仅供本地使用的真实名称贴图。
 
 也可以在项目根目录运行：
 
 ```sh
-python3 -m http.server 8076 --bind 127.0.0.1 --directory web
+python3 preview.py
 ```
 
 随后访问 <http://127.0.0.1:8076/>。页面通过 `web/vendor/` 中保留的 Three.js 运行，无需先安装 npm 依赖。
+
+本地预览从 `local/clinic-identity.json` 读取 `region`（地区）、`practitioner`（医师姓名），将门头和七幅字画替换为实际名称。生成的贴图仅写入被忽略的 `local/preview-art/`，不会覆盖发布贴图和两个 GLB。更改身份文件后重启本地服务即可更新；可在 `local/preview-font.ttf` 放置完整的书法字体，否则使用 macOS 系统宋体。
+
+没有身份文件时自动显示脱敏版本。访问 `http://127.0.0.1:8076/?public` 可在本机对照查看发布效果。部署时仍只发布 `web/`；普通静态服务器与线上网站始终使用脱敏名称。
+
+运行 `python3 tests/local_preview.py` 可检查本地身份访问边界；运行 `node tests/measure.mjs` 检查模型尺寸与校准逻辑。
 
 ## 当前默认版本 · 图纸校准
 
@@ -50,7 +56,7 @@ python3 -m http.server 8076 --bind 127.0.0.1 --directory web
 
 `web/ClinicFit.glb` 和 `web/ClinicFit-plan.glb` 作为运行资产提交。生成的 `model/ClinicFit.blend` 仅留在本地，不纳入 Git，可通过 `model/build.py` 重新生成。提交模型前检查文件大小和个人信息，遵循 `AGENTS.md`。不要反复提交仅用于预览的中间模型版本。
 
-发布内容统一使用“地区A / 医师A”。真实姓名和地区仅保存在忽略目录下的 `local/clinic-identity.json`；发布脚本不读取该文件，避免将真实信息重新带入贴图、GLB 或预览图。修改发布代号后需重新生成贴图、两个 GLB 和网页预览图。
+发布内容统一使用“地区A / 医师A”。真实姓名和地区保存在忽略目录下的 `local/clinic-identity.json`。默认贴图生成命令不读取该文件；仅显式的 `--local` 模式读取并写入忽略目录。修改发布代号后需重新生成发布贴图、两个 GLB 和网页预览图；本地真实名称贴图不用于发布或导出 GLB。
 
 ## 操作
 

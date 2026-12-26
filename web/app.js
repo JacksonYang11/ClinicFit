@@ -1,6 +1,7 @@
 import {planFit} from './drawing.js'
 import {appliedKey,solve,ids} from './dimensions.js'
 import {calibration,fitGLB} from './calibrate.js'
+import {applyLocalIdentity} from './local-identity.js'
 import * as T from 'three'
 import { OrbitControls } from './vendor/OrbitControls.js'
 import { GLTFLoader } from './vendor/GLTFLoader.js'
@@ -79,6 +80,16 @@ async function loadModel(){
  return loader.parseAsync(fitGLB(buffer,fit),'./')
 }
 const [model,layout]=await Promise.all([loadModel(),fetch('./layout.json').then(r=>r.json())]).catch(e=>{$('#status').textContent='模型加载失败，请刷新重试。';throw e})
+try{
+ const identity=await applyLocalIdentity(model.scene)
+ if(identity){
+  $('.brand h1').textContent=identity.practitioner+'中医诊所'
+  document.title=identity.practitioner+'中医诊所 · 本地预览'
+ }
+}catch(error){
+ $('#status').textContent='本地身份读取失败，请重新启动预览。'
+ throw error
+}
 const blocks=layout.map(fit.block)
 scene.add(model.scene)
 const parts=[]
